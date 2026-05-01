@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+ai:
+  model: apac.amazon.nova-lite-v1:0
+  bedrock:
+    region: ap-northeast-2
+    access-key: ${AI_BEDROCK_ACCESS_KEY}
+    secret-key: ${AI_BEDROCK_SECRET_KEY}
+
+logging:
+  level:
+    madp.cloudedu: WARN
+    org.springframework.web.reactive: WARN

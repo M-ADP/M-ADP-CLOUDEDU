@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>CloudEdu System Flow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 60px 40px;
+    }
+
+    .slide {
+      width: 1100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* 제목 */
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    /* ── 메인 플로우 행 ── */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 0;
+    }
+
+    /* ── 노드 박스 ── */
+    .node {
+      flex: 1;
+      border-radius: 18px;
+      padding: 28px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .node-icon {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .node-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .node-desc {
+      font-size: 0.74rem;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* 색상 테마 */
+    .node-user    { background: #1e3f6f; border: 1.5px solid #4a90d9; }
+    .node-server  { background: #2a1f00; border: 1.5px solid #f0a500; }
+    .node-ai      { background: #1f0f35; border: 1.5px solid #9b59b6; }
+    .node-result  { background: #0d2b1a; border: 1.5px solid #27ae60; }
+
+    /* ── 화살표 ── */
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 60px;
+      flex-shrink: 0;
+    }
+
+    .arrow-body {
+      width: 100%;
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .arrow-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 10px solid rgba(255,255,255,0.35);
+      flex-shrink: 0;
+    }
+
+    .arrow-label {
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── 상세 흐름 설명 영역 ── */
+    .detail-section {
+      width: 100%;
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .detail-step {
+      flex: 1;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-aws    { background: #1a0d00; border: 1px solid rgba(240,165,0,0.3); }
+    .step-ai     { background: #140920; border: 1px solid rgba(155,89,182,0.3); }
+    .step-price  { background: #06101c; border: 1px solid rgba(74,144,217,0.3); }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .step-aws   .step-num { background: rgba(240,165,0,0.2); color: #f0a500; }
+    .step-ai    .step-num { background: rgba(155,89,182,0.2); color: #9b59b6; }
+    .step-price .step-num { background: rgba(74,144,217,0.2); color: #4a90d9; }
+
+    .step-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .step-desc {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.7;
+    }
+
+    .step-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.63rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .tag-ai    { background: rgba(155,89,182,0.2); color: #bb82e0; }
+    .tag-api   { background: rgba(74,144,217,0.2); color: #6db3e8; }
+    .tag-be    { background: rgba(240,165,0,0.2);  color: #f0c050; }
+
+    /* ── 응답 결과 카드 ── */
+    .result-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .result-cards {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .card {
+      flex: 1;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-aws   { background: #1c0a06; border: 1px solid rgba(231,76,60,0.35); }
+    .card-azure { background: #06101c; border: 1px solid rgba(52,152,219,0.35); }
+    .card-gcp   { background: #06130a; border: 1px solid rgba(39,174,96,0.35); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-logo { font-size: 1.3rem; }
+
+    .card-provider {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .card-aws   .card-provider { color: #e74c3c; }
+    .card-azure .card-provider { color: #3498db; }
+    .card-gcp   .card-provider { color: #27ae60; }
+
+    .card-service {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .card-aws   .card-price { color: #e74c3c; }
+    .card-azure .card-price { color: #3498db; }
+    .card-gcp   .card-price { color: #27ae60; }
+
+    .card-unit {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ── 추천 배너 ── */
+    .recommend {
+      width: 100%;
+      border-radius: 14px;
+      padding: 16px 26px;
+      background: linear-gradient(135deg, #0d2b1a, #0a1f12);
+      border: 1px solid rgba(39,174,96,0.4);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .recommend-icon { font-size: 1.6rem; }
+
+    .recommend-text {
+      font-size: 0.92rem;
+      color: #7deba5;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .recommend-text em {
+      color: #2ecc71;
+      font-style: normal;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="title">CloudEdu — 서비스 흐름</div>
+
+  <!-- ── 메인 플로우 ── -->
+  <div class="flow-row">
+
+    <div class="node node-user">
+      <div class="node-icon">🙋</div>
+      <div class="node-title">사용자</div>
+      <div class="node-desc">사용 기능과<br/>자원량 입력</div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-body">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow-label">요청</div>
+    </div>
+
+    <div class="node node-server">
+      <div class="node-icon">☁️</div>
+      <div class="node-title">CloudEdu<br/>서버</div>
+      <div class="node-desc">요청 수신 &<br/>가격 정보 조합</div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-body">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow-label">서비스 매핑 요청</div>
+    </div>
+
+    <div class="node node-ai">
+      <div class="node-icon">🤖</div>
+      <div class="node-title">AI<br/>(GPT-4o)</div>
+      <div class="node-desc">클라우드 서비스<br/>분석 & 매핑</div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-body">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow-label">매핑 결과 반환</div>
+    </div>
+
+    <div class="node node-server" style="border-color: #4a90d9; background: #0e1e35;">
+      <div class="node-icon">💲</div>
+      <div class="node-title">가격 API<br/>조회</div>
+      <div class="node-desc">AWS / Azure / GCP<br/>실시간 가격 조회</div>
+    </div>
+
+    <div class="arrow">
+      <div class="arrow-body">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow-label">결과 반환</div>
+    </div>
+
+    <div class="node node-result">
+      <div class="node-icon">📊</div>
+      <div class="node-title">비교 결과</div>
+      <div class="node-desc">AWS / Azure / GCP<br/>가격 & 서비스 비교</div>
+    </div>
+
+  </div>
+
+  <!-- ── 단계별 설명 ── -->
+  <div class="detail-section">
+
+    <div class="detail-step step-aws">
+      <div class="step-top">
+        <div class="step-num">1</div>
+        <div class="step-title">기능 & 자원량 전달</div>
+      </div>
+      <div class="step-desc">
+        사용 기능 타입과 자원량을<br/>
+        CloudEdu 서버로 전송
+      </div>
+      <span class="step-tag tag-be">POST /api/v1/cloud-comparison</span>
+    </div>
+
+    <div class="detail-step step-ai">
+      <div class="step-top">
+        <div class="step-num">2</div>
+        <div class="step-title">AI 서비스 매핑</div>
+      </div>
+      <div class="step-desc">
+        GPT-4o가 기능에 맞는<br/>
+        AWS / Azure / GCP 서비스 분석
+      </div>
+      <span class="step-tag tag-ai">AI 분석 (서비스명 · 코드)</span>
+    </div>
+
+    <div class="detail-step step-price">
+      <div class="step-top">
+        <div class="step-num">3</div>
+        <div class="step-title">가격 정보 조회</div>
+      </div>
+      <div class="step-desc">
+        백엔드에서 각 클라우드사<br/>
+        가격 API 호출 후 비용 산정
+      </div>
+      <span class="step-tag tag-api">Cloud Pricing API</span>
+    </div>
+
+  </div>
+
+  <!-- ── 결과 예시 ── -->
+  <div class="result-section">
+    <div class="result-label">결과 예시 — Object Storage 1,000 GB</div>
+
+    <div class="result-cards">
+      <div class="card card-aws">
+        <div class="card-top">
+          <span class="card-logo">🟠</span>
+          <span class="card-provider">AWS</span>
+        </div>
+        <div class="card-service">Amazon S3</div>
+        <div class="card-price">$25.0 <span class="card-unit">/ 월</span></div>
+      </div>
+
+      <div class="card card-azure">
+        <div class="card-top">
+          <span class="card-logo">🔵</span>
+          <span class="card-provider">Azure</span>
+        </div>
+        <div class="card-service">Blob Storage</div>
+        <div class="card-price">$20.0 <span class="card-unit">/ 월</span></div>
+      </div>
+
+      <div class="card card-gcp">
+        <div class="card-top">
+          <span class="card-logo">🟢</span>
+          <span class="card-provider">GCP</span>
+        </div>
+        <div class="card-service">Cloud Storage</div>
+        <div class="card-price">$20.0 <span class="card-unit">/ 월</span></div>
+      </div>
+    </div>
+
+    <div class="recommend">
+      <div class="recommend-icon">✅</div>
+      <div class="recommend-text">
+        <em>Azure</em>를 권장합니다 — 동일한 기능 대비 <em>20% 저렴</em>하며 가장 비용 효율적인 선택입니다.
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

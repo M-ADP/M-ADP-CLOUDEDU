@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: cloudedu
+  profiles:
+    active: local
+
+server:
+  port: 8080
+
+ai:
+  model: apac.amazon.nova-lite-v1:0
+  bedrock:
+    region: ap-northeast-2
+    access-key: ${AI_BEDROCK_ACCESS_KEY}
+    secret-key: ${AI_BEDROCK_SECRET_KEY}
+
+logging:
+  level:
+    madp.cloudedu: INFO
+    org.springframework.web.reactive: INFO
